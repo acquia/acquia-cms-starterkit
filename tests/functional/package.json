@@ -9,6 +9,6 @@
   "author": "no-reply@acquia.com",
   "license": "ISC",
   "devDependencies": {
-    "cypress": "^13.7.0"
+    "cypress": "^16.5.0"
   }
 }
