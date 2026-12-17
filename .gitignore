@@ -4,3 +4,16 @@
 !/**/.gitkeep
 /.editorconfig
 /.gitattributes
+
+# Ignore ddev files.
+/.ddev
+
+# Ignore drupal project code directories.
+/docroot
+/recipes
+/sites
+/web
+
+# Ignore files.
+salt.txt
+.phpunit.cache/
