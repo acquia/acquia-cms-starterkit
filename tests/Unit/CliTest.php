@@ -1,9 +1,10 @@
 <?php
 
-namespace tests;
+namespace AcquiaCMS\Cli\Tests\Unit;
 
 use AcquiaCMS\Cli\Cli;
 use AcquiaCMS\Cli\Helpers\Packages;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -15,7 +16,7 @@ class CliTest extends TestCase {
   /**
    * Holds the symfony console output object.
    *
-   * @var \Prophecy\Prophecy\ObjectProphecy
+   * @var \Prophecy\Prophecy\ObjectProphecy<\Symfony\Component\Console\Output\OutputInterface>
    */
   protected $output;
 
@@ -49,20 +50,21 @@ class CliTest extends TestCase {
     $output = $this->output->reveal();
     $this->projectDirectory = getcwd();
     $this->rootDirectory = $this->projectDirectory;
-    $container = $this->createMock(ContainerInterface::class);
-    $package = $this->createMock(Packages::class);
+    $container = $this->createStub(ContainerInterface::class);
+    $package = $this->createStub(Packages::class);
     $this->acquiaCli = new Cli($this->projectDirectory, $this->rootDirectory, $output, $container, $package);
   }
 
   /**
    * Test the welcome message that display when running command acms:install.
-   *
-   * @test
    */
   public function testExecute(): void {
     $this->assertEquals("Welcome to Acquia CMS Starter Kit installer", $this->acquiaCli->headline);
     $this->assertEquals($this->projectDirectory . "/assets/acquia_cms.icon.ascii", $this->acquiaCli->getLogo());
-    $this->assertEquals(self::getAcmsFileContents(), $this->acquiaCli->getAcquiaCmsFile($this->projectDirectory . '/acms/acms.yml'));
+    $actual = $this->acquiaCli->getAcquiaCmsFile($this->projectDirectory . '/acms/acms.yml');
+    // The local Drupal 12 compatibility kit is not part of the default kits.
+    unset($actual['starter_kits']['drupal_12_site']);
+    $this->assertEquals(self::getAcmsFileContents(), $actual);
   }
 
   /**
@@ -70,6 +72,7 @@ class CliTest extends TestCase {
    *
    * @dataProvider alterModuleThemesDataProvider
    */
+  #[DataProvider('alterModuleThemesDataProvider')]
   public function testAlterModuleThemes(string $bundle, array $userValues, array $expected, string $message = ''): void {
     $starter_kit = self::getAcmsFileContents()['starter_kits'][$bundle];
 
@@ -82,8 +85,8 @@ class CliTest extends TestCase {
    * Test the low code package.
    */
   public function testAlterPackagesForLowCode(): void {
-    $container = $this->createMock(ContainerInterface::class);
-    $package = $this->createMock(Packages::class);
+    $container = $this->createStub(ContainerInterface::class);
+    $package = $this->createStub(Packages::class);
     $starter_kit = [
       "name" => "Acquia CMS Enterprise Low-code",
       "description" => "The low-code starter kit will install Acquia CMS with Site Studio and a UIkit",

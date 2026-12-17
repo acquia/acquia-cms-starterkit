@@ -35,8 +35,16 @@ class EnableModules {
    */
   public function execute(array $args = []) :int {
     $modules = $args['modules'];
-    $command = array_merge(["en", "--yes"], $modules);
-    $this->drushCommand->prepare($command)->run($args['keys']);
+    if (!$modules) {
+      return StatusCodes::OK;
+    }
+    if ($this->drushCommand->isDr()) {
+      $command = ['ex:install', '--yes', implode(',', $modules)];
+    }
+    else {
+      $command = array_merge(['en', '--yes'], $modules);
+    }
+    $this->drushCommand->prepare($command)->run($args['keys'] ?? []);
     return StatusCodes::OK;
   }
 

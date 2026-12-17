@@ -5,14 +5,17 @@ namespace AcquiaCMS\Cli\Helpers\Task;
 use AcquiaCMS\Cli\Cli;
 use AcquiaCMS\Cli\Helpers\Parsers\JsonParser;
 use AcquiaCMS\Cli\Helpers\Process\Commands\Drush;
+use AcquiaCMS\Cli\Helpers\Task\Steps\ApplyRecipes;
 use AcquiaCMS\Cli\Helpers\Task\Steps\EnableModules;
 use AcquiaCMS\Cli\Helpers\Task\Steps\EnableThemes;
 use AcquiaCMS\Cli\Helpers\Task\Steps\InitNextjsApp;
 use AcquiaCMS\Cli\Helpers\Task\Steps\SiteInstall;
 use AcquiaCMS\Cli\Helpers\Task\Steps\ToggleModules;
 use AcquiaCMS\Cli\Helpers\Traits\StatusMessageTrait;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -156,6 +159,11 @@ class InstallTask {
   protected $drushCommand;
 
   /**
+   * The recipe application step.
+   */
+  protected ApplyRecipes $applyRecipes;
+
+  /**
    * Constructs an object.
    *
    * @param string $project_dir
@@ -178,6 +186,7 @@ class InstallTask {
     $this->acquiaCmsCli = $cli;
     $this->starterKits = $this->acquiaCmsCli->getStarterKits();
     $this->drushCommand = $container->get(Drush::class);
+    $this->applyRecipes = $container->get(ApplyRecipes::class);
     $this->enableModules = $container->get(EnableModules::class);
     $this->enableThemes = $container->get(EnableThemes::class);
     $this->siteInstall = $container->get(SiteInstall::class);
@@ -224,8 +233,22 @@ class InstallTask {
     $siteInstallArgs = array_filter($this->input->getOptions()) + [
       'name' => $starterkitName,
     ];
+    $interactiveRecipes = $this->input->isInteractive() && empty($siteInstallArgs['yes']);
+    $recipeCommands = $this->applyRecipes->prepare(
+      $this->buildInformation['recipes'] ?? [],
+      $this->siteUri,
+      $interactiveRecipes,
+      $siteInstallArgs['sites-subdir'] ?? '',
+    );
 
-    $this->siteInstall->execute($siteInstallArgs);
+    $this->siteInstall->execute(
+      $siteInstallArgs,
+      fn (string $question): bool => (bool) (new QuestionHelper())->ask(
+        $this->input,
+        $this->output,
+        new ConfirmationQuestion($question, FALSE),
+      ),
+    );
 
     $bundleModules = $this->buildInformation['modules'] ?? [];
     // Get User password from shared factory or from option argument.
@@ -283,10 +306,12 @@ class InstallTask {
     }
 
     // Toggle modules based on environments.
-    $this->print("Toggle modules for the starter-kit:", 'headline');
-    $this->toggleModules->execute([
-      'no-interaction' => $this->input->getOption('no-interaction'),
-    ]);
+    if (!$this->drushCommand->isDr() && $this->drushCommand->isModuleEnabled('acquia_cms_common')) {
+      $this->print("Toggle modules for the starter-kit:", 'headline');
+      $this->toggleModules->execute([
+        'no-interaction' => $this->input->getOption('no-interaction'),
+      ]);
+    }
 
     $siteStudioApiKey = $args['keys']['SITESTUDIO_API_KEY'] ?? '';
     $siteStudioOrgKey = $args['keys']['SITESTUDIO_ORG_KEY'] ?? '';
@@ -329,14 +354,20 @@ class InstallTask {
       ]);
     }
 
-    // Add user selected starter-kit to config.
-    $command = array_merge([
-      "config:set",
-      "acquia_cms_common.settings",
-      "starter_kit_name",
-      "--yes",
-    ], [$this->bundle]);
-    $this->drushCommand->prepare($command)->run();
+    // Add user selected starter-kit to config if acquia_cms_common installed.
+    if ($this->drushCommand->isModuleEnabled('acquia_cms_common')) {
+      $command = array_merge([
+        "config:set",
+        "acquia_cms_common.settings",
+        "starter_kit_name",
+        "--yes",
+      ], [$this->bundle]);
+      $this->drushCommand->prepare($command)->run();
+    }
+    if ($recipeCommands !== []) {
+      $this->print("Applying recipes for the starter-kit:", 'headline');
+      $this->applyRecipes->execute($recipeCommands, $this->output, $interactiveRecipes);
+    }
   }
 
   /**

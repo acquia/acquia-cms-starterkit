@@ -144,7 +144,7 @@ class BuildTask {
     if (!$installedDrupalVersion) {
       $this->print("Looks like, current project is not a Drupal project:", 'warning');
       $this->print("Converting the current project to Drupal project:", 'headline');
-      $this->downloadDrupal->execute();
+      $this->downloadDrupal->execute($this->starterKits[$this->bundle]['project_template'] ?? NULL);
     }
     else {
       $this->print("Seems Drupal is already downloaded. " .
@@ -193,6 +193,9 @@ class BuildTask {
         ],
       ],
     ];
+    if (!empty($this->starterKits[$this->bundle]['recipes']['install'])) {
+      $build_content['sites'][$site]['recipes'] = $this->starterKits[$this->bundle]['recipes']['install'];
+    }
 
     // Create directory if not already there.
     if (!$this->filesystem->exists($build_path)) {

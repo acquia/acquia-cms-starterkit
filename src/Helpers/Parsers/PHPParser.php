@@ -18,8 +18,9 @@ class PHPParser {
    */
   public static function parseEnvVars(string $input) :string {
     $pattern = '/\${?(\w+)}?/i';
-    return preg_replace_callback($pattern, function ($matches) {
-      return isset($matches[1]) ? getenv($matches[1]) : '';
+    return preg_replace_callback($pattern, static function (array $matches): string {
+      $value = getenv($matches[1]);
+      return $value === FALSE ? '' : $value;
     }, $input);
   }
 
@@ -35,8 +36,7 @@ class PHPParser {
   public static function parseQuestionExpression(string $input): array {
     $input = trim($input);
     $pattern = '/\${?(\w+)}?(\s)(==|>|>=|<|<=|!=)(\s)(".*"|(\d+\.?\d+))/i';
-    preg_match($pattern, $input, $matches);
-    if (empty($matches) || (isset($matches[0]) && $input != $matches[0])) {
+    if (preg_match($pattern, $input, $matches) !== 1 || $input !== $matches[0]) {
       $errorMessages = [
         "Invalid Question expression: $input",
         '',

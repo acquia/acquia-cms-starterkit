@@ -61,6 +61,7 @@ class AcmsInstallCommand extends Command {
       ->setDefinition([
         new InputArgument('name', NULL, "Name of the starter kit"),
         new InputOption('uri', 'l', InputOption::VALUE_OPTIONAL, "Multisite uri to setup drupal site.", 'default'),
+        new InputOption('yes', 'y', InputOption::VALUE_NONE, "Confirm replacing an existing site and dropping its database tables."),
       ])
       ->setHelp("The <info>acms:install</info> command downloads & setup Drupal site based on user selected use case.");
   }
@@ -84,6 +85,9 @@ class AcmsInstallCommand extends Command {
     $install_command = array_merge($install_command, ['--uri=' . $site_uri]);
     $build_command = array_merge($build_command, $install_command);
     $build_command = array_merge(['acms:build'], $build_command);
+    if ($input->getOption('yes')) {
+      $install_command[] = '--yes';
+    }
     $install_command = array_merge([
       'site:install',
       '--without-product-info',

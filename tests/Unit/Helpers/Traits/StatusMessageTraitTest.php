@@ -1,7 +1,9 @@
 <?php
 
-namespace AcquiaCMS\Cli\Helpers\Traits;
+namespace AcquiaCMS\Cli\Tests\Unit\Helpers\Traits;
 
+use AcquiaCMS\Cli\Helpers\Traits\StatusMessageTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 
@@ -23,6 +25,7 @@ class StatusMessageTraitTest extends TestCase {
    *
    * @dataProvider styleDataProvider
    */
+  #[DataProvider('styleDataProvider')]
   public function testStyle(array $actual, array $expected): void {
     $this->assertEquals($this->style(...$actual), $expected);
   }

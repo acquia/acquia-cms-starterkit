@@ -105,7 +105,7 @@ class SiteInstallCommand extends Command {
         new InputOption('site-name', '', InputOption::VALUE_OPTIONAL, "Name of the Drupal site.", 'Acquia CMS'),
         new InputOption('site-pass', '', InputOption::VALUE_OPTIONAL),
         new InputOption('sites-subdir', '', InputOption::VALUE_OPTIONAL, "Name of directory under <info>sites</info> which should be created."),
-        new InputOption('existing-config ', '', InputOption::VALUE_NONE, "Configuration from <info>sync</info> directory should be imported during installation."),
+        new InputOption('existing-config', '', InputOption::VALUE_NONE, "Configuration from <info>sync</info> directory should be imported during installation."),
         new InputOption('uri', 'l', InputOption::VALUE_OPTIONAL, "Multisite uri to setup drupal site.", 'default'),
         new InputOption('yes', 'y', InputOption::VALUE_NONE, "Equivalent to --no-interaction."),
         new InputOption('no', '', InputOption::VALUE_NONE, "Cancels at any confirmation prompt."),

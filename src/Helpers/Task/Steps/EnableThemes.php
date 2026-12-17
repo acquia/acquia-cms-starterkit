@@ -35,17 +35,20 @@ class EnableThemes {
    */
   public function execute(array $args = []) :int {
     // Get default, admin theme.
-    $packages = [
-      $args['themes']['admin'],
+    $packages = array_values(array_unique(array_filter([
+      $args['themes']['admin'] ?? NULL,
       $args['themes']['default'],
-    ];
+    ])));
 
     // Enable themes.
-    $command = array_merge(["theme:enable", "--yes"], [implode(",", $packages)]);
+    $command = $this->drushCommand->isDr()
+      ? ['ex:install', '--yes', implode(',', $packages)]
+      : ['theme:enable', '--yes', ...$packages];
+
     $this->drushCommand->prepare($command)->run();
 
     // Set admin theme.
-    if (isset($args['themes']['admin'])) {
+    if (!empty($args['themes']['admin'])) {
       $command = array_merge([
         "config:set",
         "system.theme",
@@ -55,13 +58,19 @@ class EnableThemes {
       $this->drushCommand->prepare($command)->run();
 
       // Use admin theme as on node add/edit page.
-      $command = array_merge([
-        "config:set",
-        "node.settings",
-        "use_admin_theme",
-        "--yes",
-      ], [TRUE]);
-      $this->drushCommand->prepare($command)->run();
+      if ($this->drushCommand->isModuleEnabled('node')) {
+        $command = [
+          "config:set",
+          "node.settings",
+          "use_admin_theme",
+          "--yes",
+          "true",
+        ];
+        if ($this->drushCommand->isDr()) {
+          $command[] = '--input-format=yaml';
+        }
+        $this->drushCommand->prepare($command)->run();
+      }
     }
 
     // Set default theme.

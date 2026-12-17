@@ -2,6 +2,7 @@
 
 namespace AcquiaCMS\Cli\Helpers\Task\Steps;
 
+use AcquiaCMS\Cli\Enum\StatusCodes;
 use AcquiaCMS\Cli\Helpers\Process\Commands\Drush;
 
 /**
@@ -33,6 +34,9 @@ class ToggleModules {
    *   An array of params argument to pass.
    */
   public function execute(array $args = []) :int {
+    if ($this->drushCommand->isDr() || !$this->drushCommand->isModuleEnabled('acquia_cms_common')) {
+      return StatusCodes::OK;
+    }
     $toggleModulesCommand = ["acms:toggle:modules"];
     if (isset($args['no-interaction']) && $args['no-interaction']) {
       $toggleModulesCommand = array_merge($toggleModulesCommand, ["--yes"]);
