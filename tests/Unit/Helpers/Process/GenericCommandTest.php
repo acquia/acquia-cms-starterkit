@@ -1,6 +1,6 @@
 <?php
 
-namespace tests\Helpers\Process;
+namespace AcquiaCMS\Cli\Tests\Unit\Helpers\Process;
 
 use AcquiaCMS\Cli\Helpers\Process\Commands\Generic;
 use PHPUnit\Framework\Attributes\DataProvider;

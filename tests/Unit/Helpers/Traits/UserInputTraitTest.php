@@ -1,7 +1,8 @@
 <?php
 
-namespace AcquiaCMS\Cli\Helpers\Traits;
+namespace AcquiaCMS\Cli\Tests\Unit\Helpers\Traits;
 
+use AcquiaCMS\Cli\Helpers\Traits\UserInputTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;

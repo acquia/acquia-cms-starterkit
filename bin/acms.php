@@ -58,5 +58,7 @@ $application->setName('Acquia CMS starterkit cli tool.');
 $application->setVersion('1.0');
 
 // Add command autocompletion.
-$application->add(new CompletionCommand());
+method_exists($application, 'addCommand')
+  ? $application->addCommand(new CompletionCommand())
+  : $application->add(new CompletionCommand());
 $application->run();

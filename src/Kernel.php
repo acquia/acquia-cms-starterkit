@@ -68,8 +68,6 @@ class Kernel extends BaseKernel {
 
   /**
    * Creates a collecting compiler pass.
-   *
-   * @SuppressWarnings(PHPMD.UndefinedVariable)
    */
   private function createCollectingCompilerPass(): CompilerPassInterface {
     return new class implements CompilerPassInterface {
@@ -79,13 +77,15 @@ class Kernel extends BaseKernel {
        */
       public function process(ContainerBuilder $container): void {
         $app_definition = $container->findDefinition(Application::class);
+        // Symfony Console 7.4+ provides addCommand(); add() was removed in 8.0.
+        $method = $container->getReflectionClass($app_definition->getClass() ?? Application::class)?->hasMethod('addCommand') ? 'addCommand' : 'add';
 
         foreach ($container->getDefinitions() as $definition) {
           if (!is_a($definition->getClass(), Command::class, TRUE)) {
             continue;
           }
 
-          $app_definition->addMethodCall('add', [
+          $app_definition->addMethodCall($method, [
             new Reference($definition->getClass()),
           ]);
         }

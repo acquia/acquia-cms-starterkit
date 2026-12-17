@@ -1,6 +1,6 @@
 <?php
 
-namespace tests;
+namespace AcquiaCMS\Cli\Tests\Unit;
 
 use AcquiaCMS\Cli\Cli;
 use AcquiaCMS\Cli\Helpers\Packages;

@@ -1,6 +1,6 @@
 <?php
 
-namespace tests\Http\Client\Github;
+namespace AcquiaCMS\Cli\Tests\Unit\Http\Client\Github;
 
 use AcquiaCMS\Cli\Http\Client\Github\GithubBase;
 use PHPUnit\Framework\TestCase;

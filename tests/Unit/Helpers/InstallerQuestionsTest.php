@@ -1,15 +1,15 @@
 <?php
 
-namespace tests\Helpers;
+namespace AcquiaCMS\Cli\Tests\Unit\Helpers;
 
 use AcquiaCMS\Cli\Cli;
 use AcquiaCMS\Cli\Helpers\InstallerQuestions;
 use AcquiaCMS\Cli\Helpers\Packages;
+use AcquiaCMS\Cli\Tests\Unit\CliTest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Console\Output\OutputInterface;
-use tests\CliTest;
 
 /**
  * Class to tests InstallerQuestions class.

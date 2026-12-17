@@ -1,6 +1,6 @@
 <?php
 
-namespace tests\Helpers\Process;
+namespace AcquiaCMS\Cli\Tests\Unit\Helpers\Process;
 
 use AcquiaCMS\Cli\Helpers\Process\Commands\Composer;
 use PHPUnit\Framework\TestCase;

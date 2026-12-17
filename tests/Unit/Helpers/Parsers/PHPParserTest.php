@@ -1,6 +1,6 @@
 <?php
 
-namespace tests\Helpers\Parsers;
+namespace AcquiaCMS\Cli\Tests\Unit\Helpers\Parsers;
 
 use AcquiaCMS\Cli\Helpers\Parsers\PHPParser;
 use PHPUnit\Framework\Attributes\DataProvider;
