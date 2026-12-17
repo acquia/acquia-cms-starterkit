@@ -1,30 +1,14 @@
 <?php
 
-namespace tests\Helpers\Process;
+namespace AcquiaCMS\Cli\Tests\Unit\Helpers\Process;
 
 use AcquiaCMS\Cli\Helpers\Process\Commands\Generic;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Prophecy\PhpUnit\ProphecyTrait;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\NullOutput;
 
 class GenericCommandTest extends TestCase {
-  use ProphecyTrait;
-
-  /**
-   * Holds the symfony console output object.
-   *
-   * @var \Prophecy\Prophecy\ObjectProphecy
-   */
-  protected $output;
-
-  /**
-   * Holds the symfony console output object.
-   *
-   * @var \Prophecy\Prophecy\ObjectProphecy
-   */
-  protected $input;
-
   /**
    * A process manager object.
    *
@@ -36,12 +20,7 @@ class GenericCommandTest extends TestCase {
    * {@inheritdoc}
    */
   protected function setUp(): void {
-    $output = $this->prophesize(OutputInterface::class);
-    $input = $this->prophesize(InputInterface::class);
-    $input->hasOption('hide-command')->willReturn(TRUE);
-    $this->output = $output->reveal();
-    $this->input = $input->reveal();
-    $this->genericCommand = new Generic(getcwd(), $this->output, $this->input);
+    $this->genericCommand = new Generic(getcwd(), new NullOutput(), new ArrayInput([]));
   }
 
   /**
@@ -55,14 +34,12 @@ class GenericCommandTest extends TestCase {
   public function testExecuteCommand() :void {
     $this->genericCommand->setCommand('echo');
     $status = $this->genericCommand->prepare([""])->run();
-    $this->assertIsInt($status);
     $this->assertEquals(0, $status);
   }
 
   public function testExecuteCommandQuietly() :void {
     $this->genericCommand->setCommand('echo');
     $output = $this->genericCommand->prepare(["Command Runs"])->runQuietly();
-    $this->assertIsString($output);
     $this->assertEquals("Command Runs" . PHP_EOL, $output);
   }
 
@@ -76,13 +53,13 @@ class GenericCommandTest extends TestCase {
    *
    * @dataProvider dataProviderWithEnvVariable
    */
+  #[DataProvider('dataProviderWithEnvVariable')]
   public function testExecuteCommandWithEnvironmentVariables(array $actual, string $expected): void {
     $this->genericCommand->setCommand('php');
     $output = $this->genericCommand->prepare([
       '-r',
       'echo "' . $actual[0] . '";',
     ])->runQuietly($actual[1]);
-    $this->assertIsString($output);
     $this->assertEquals($expected, $output);
   }
 
