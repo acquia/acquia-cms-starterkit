@@ -17,5 +17,7 @@
   <exclude-pattern>vendor/</exclude-pattern>
 
   <rule ref="AcquiaDrupalStrict"/>
+  <!-- Load after AcquiaDrupalStrict so its PHP 7.4 default is overridden. -->
+  <rule ref="./config/phpcs-php-version.xml"/>
 
 </ruleset>

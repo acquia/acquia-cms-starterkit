@@ -154,8 +154,11 @@ class AcmsBuildCommand extends Command {
    * Providing input to user, asking to select the starter-kit.
    */
   protected function askBundleQuestion(InputInterface $input, OutputInterface $output): string {
-    /** @var \Symfony\Component\Console\Helper\QuestionHelper $helper */
     $helper = $this->getHelper('question');
+    if (!$helper instanceof QuestionHelper) {
+      throw new \RuntimeException('The console question helper is not available.');
+    }
+
     $bundles = array_keys($this->acquiaCmsCli->getStarterKits());
     $this->renderStarterKits($output);
     $starterKit = "acquia_cms_enterprise_low_code";
@@ -170,9 +173,9 @@ class AcmsBuildCommand extends Command {
       return $answer;
     });
     $question->setMaxAttempts(3);
-    if ($helper instanceof QuestionHelper) {
-      return $helper->ask($input, $output, $question);
-    }
+
+    $answer = $helper->ask($input, $output, $question);
+    return is_string($answer) ? $answer : $starterKit;
   }
 
   /**
@@ -206,7 +209,6 @@ class AcmsBuildCommand extends Command {
    */
   protected function postBuild(string $bundle, OutputInterface $output): void {
     $output->writeln("");
-    /** @var \Symfony\Component\Console\Helper\FormatterHelper $formatter */
     $formatter = $this->getHelper('formatter');
     $infoMessage = "[OK] Thank you for choosing Acquia CMS. We've successfully built composer dependencies using the bundle: `$bundle`.";
     if ($formatter instanceof FormatterHelper) {
