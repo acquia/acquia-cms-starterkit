@@ -14,14 +14,14 @@ class ComposerCommandTest extends TestCase {
   /**
    * Holds the symfony console output object.
    *
-   * @var \Prophecy\Prophecy\ObjectProphecy
+   * @var \Symfony\Component\Console\Output\OutputInterface
    */
   protected $output;
 
   /**
    * Holds the symfony console output object.
    *
-   * @var \Prophecy\Prophecy\ObjectProphecy
+   * @var \Symfony\Component\Console\Input\InputInterface
    */
   protected $input;
 
@@ -48,7 +48,6 @@ class ComposerCommandTest extends TestCase {
    */
   public function testExecuteCommand() :void {
     $output = $this->composerCommand->prepare(["--version"])->runQuietly();
-    $this->assertIsString($output);
     $this->assertStringStartsWith("Composer", $output);
   }
 

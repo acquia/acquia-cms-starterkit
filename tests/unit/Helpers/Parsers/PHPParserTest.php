@@ -3,6 +3,7 @@
 namespace tests\Helpers\Parsers;
 
 use AcquiaCMS\Cli\Helpers\Parsers\PHPParser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 
@@ -24,6 +25,7 @@ class PHPParserTest extends TestCase {
    *
    * @dataProvider parseEnvVariablesDataProvider
    */
+  #[DataProvider('parseEnvVariablesDataProvider')]
   public function testPhpEnvVars(string $actual, string $expected, array $envVariables = []): void {
     if ($envVariables) {
       foreach ($envVariables as $key => $value) {
@@ -36,6 +38,7 @@ class PHPParserTest extends TestCase {
   /**
    * @dataProvider parseValidQuestionExpression
    */
+  #[DataProvider('parseValidQuestionExpression')]
   public function testParseValidQuestion(string $actual, array $expected, ?string $exception = NULL): void {
     if ($exception) {
       $this->expectException($exception);

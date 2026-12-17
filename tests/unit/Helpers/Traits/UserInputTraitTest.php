@@ -2,11 +2,12 @@
 
 namespace AcquiaCMS\Cli\Helpers\Traits;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
- * Provides the class to test StatusMessageTrait.
+ * Provides the class to test UserInputTrait.
  */
 class UserInputTraitTest extends TestCase {
 
@@ -23,6 +24,7 @@ class UserInputTraitTest extends TestCase {
    *
    * @dataProvider styleQuestionDataProvider
    */
+  #[DataProvider('styleQuestionDataProvider')]
   public function testStyle(array $actual, string $expected): void {
     $this->assertEquals($this->styleQuestion(...$actual), $expected);
   }

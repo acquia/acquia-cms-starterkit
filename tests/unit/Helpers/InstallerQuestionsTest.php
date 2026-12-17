@@ -5,6 +5,7 @@ namespace tests\Helpers;
 use AcquiaCMS\Cli\Cli;
 use AcquiaCMS\Cli\Helpers\InstallerQuestions;
 use AcquiaCMS\Cli\Helpers\Packages;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -19,7 +20,7 @@ class InstallerQuestionsTest extends TestCase {
   /**
    * Holds the symfony console output object.
    *
-   * @var \Prophecy\Prophecy\ObjectProphecy
+   * @var \Prophecy\Prophecy\ObjectProphecy<\Symfony\Component\Console\Output\OutputInterface>
    */
   protected $output;
 
@@ -81,8 +82,8 @@ class InstallerQuestionsTest extends TestCase {
     $output = $this->output->reveal();
     $this->projectDirectory = getcwd();
     $this->rootDirectory = $this->projectDirectory;
-    $container = $this->createMock('Symfony\Component\DependencyInjection\ContainerInterface');
-    $package = $this->createMock(Packages::class);
+    $container = $this->createStub('Symfony\Component\DependencyInjection\ContainerInterface');
+    $package = $this->createStub(Packages::class);
     $this->acquiaCli = new Cli($this->projectDirectory, $this->rootDirectory, $output, $container, $package);
     $this->installerQuestions = new InstallerQuestions();
     $this->acmsBuildQuestions = $this->acquiaCli->getInstallerQuestions('build');
@@ -99,6 +100,7 @@ class InstallerQuestionsTest extends TestCase {
    *
    * @dataProvider providerBundleBuild
    */
+  #[DataProvider('providerBundleBuild')]
   public function testGetQuestionsForBundleBuild(string $bundle, array $questions): void {
     $this->assertEquals($questions, $this->installerQuestions->getQuestions($this->acmsBuildQuestions, $bundle));
   }
@@ -113,6 +115,7 @@ class InstallerQuestionsTest extends TestCase {
    *
    * @dataProvider providerBundleInstall
    */
+  #[DataProvider('providerBundleInstall')]
   public function testGetQuestionsForBundleInstall(string $bundle, array $questions): void {
     $this->assertEquals($questions, $this->installerQuestions->getQuestions($this->acmsInstallQuestions, $bundle));
   }
@@ -131,6 +134,7 @@ class InstallerQuestionsTest extends TestCase {
    *
    * @dataProvider providerDefaultValue
    */
+  #[DataProvider('providerDefaultValue')]
   public function testQuestionDefaultValue(array $actual, string $expected, string $key = '', array $envVariables = []): void {
     if ($envVariables) {
       foreach ($envVariables as $envVariable => $value) {
@@ -154,6 +158,7 @@ class InstallerQuestionsTest extends TestCase {
    *
    * @dataProvider dataShouldAskQuestion
    */
+  #[DataProvider('dataShouldAskQuestion')]
   public function testShouldAskQuestion(array $question, array $userInputValues, bool $expected, string $exception = ''): void {
     if ($exception) {
       $this->expectExceptionMessageMatches($exception);

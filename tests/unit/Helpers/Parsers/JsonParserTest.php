@@ -3,6 +3,7 @@
 namespace tests\Helpers\Parsers;
 
 use AcquiaCMS\Cli\Helpers\Parsers\JsonParser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 
@@ -22,6 +23,7 @@ class JsonParserTest extends TestCase {
    *
    * @dataProvider downloadPackagesDataProvider
    */
+  #[DataProvider('downloadPackagesDataProvider')]
   public function testDownloadPackages(array $actual, array $expected): void {
     $this->assertEquals($expected, JsonParser::downloadPackages($actual));
   }
@@ -36,6 +38,7 @@ class JsonParserTest extends TestCase {
    *
    * @dataProvider installPackagesDataProvider
    */
+  #[DataProvider('installPackagesDataProvider')]
   public function testInstallPackages(array $actual, array $expected): void {
     $this->assertEquals($expected, JsonParser::installPackages($actual));
   }

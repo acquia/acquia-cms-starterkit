@@ -4,61 +4,48 @@ namespace tests\Http\Client\Github;
 
 use AcquiaCMS\Cli\Http\Client\Github\GithubBase;
 use PHPUnit\Framework\TestCase;
-use Prophecy\PhpUnit\ProphecyTrait;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 class GithubBaseTest extends TestCase {
 
-  use ProphecyTrait;
-
   /**
-   * Holds the symfony console output object.
-   *
-   * @var \Prophecy\Prophecy\ObjectProphecy
+   * Tests returning the GitHub repository name.
    */
-  protected $httpClient;
+  public function testGetRepoName(): void {
+    $client = new class(new MockHttpClient()) extends GithubBase {
 
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    $http_client = $this->prophesize(HttpClientInterface::class);
-    $this->httpClient = $http_client->reveal();
+      /**
+       * {@inheritdoc}
+       */
+      public function getRepoName(): string {
+        return 'acquia/acquia_cms';
+      }
+
+    };
+
+    $this->assertSame('acquia/acquia_cms', $client->getRepoName());
   }
 
   /**
-   * Test if method:getRepoName() returns the expected string.
-   *
-   * @test
+   * Tests fetching the latest release tag and its manifest.
    */
-  public function testAbstractMethod() :void {
-    $stub = $this->getMockForAbstractClass(GithubBase::class, [$this->httpClient]);
-    $stub->expects($this->any())
-      ->method('getRepoName')
-      ->will($this->returnValue("acquia/acquia_cms"));
-    $this->assertEquals("acquia/acquia_cms", $stub->getRepoName());
-  }
+  public function testGetLatestReleaseTagAndFileContents(): void {
+    $release = new MockResponse('{"tag_name":"1.4.6"}');
+    $manifest = new MockResponse('{"name":"acquia/acquia_cms"}');
+    $client = new class(new MockHttpClient([$release, $manifest])) extends GithubBase {
 
-  /**
-   * Test if getLatestReleaseTag() and getFileContents() methods work.
-   *
-   * @test
-   */
-  public function testMethods() :void {
-    $stub = $this->getMockBuilder('AcquiaCMS\Cli\Http\Client\Github\GithubBase')
-      ->disableOriginalConstructor()
-      ->getMock();
-    $stub->expects($this->any())
-      ->method('getLatestReleaseTag')
-      ->will($this->returnValue("1.4.6"));
-    $this->assertEquals("1.4.6", $stub->getLatestReleaseTag());
+      /**
+       * {@inheritdoc}
+       */
+      public function getRepoName(): string {
+        return 'acquia/acquia_cms';
+      }
 
-    $stub->expects($this->any())
-      ->method('getFileContents')
-      ->with("composer.json")
-      ->will($this->returnValue("{ name: 'acquia/acquia_cms'}"));
+    };
 
-    $this->assertEquals("{ name: 'acquia/acquia_cms'}", $stub->getFileContents("composer.json"));
+    $this->assertSame('1.4.6', $client->getLatestReleaseTag());
+    $this->assertSame('{"name":"acquia/acquia_cms"}', $client->getFileContents('composer.json'));
   }
 
 }

@@ -3,6 +3,7 @@
 namespace tests\Helpers;
 
 use AcquiaCMS\Cli\Helpers\Utility;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 
@@ -19,6 +20,7 @@ class UtilityTest extends TestCase {
    *
    * @dataProvider dataProviderDirectory
    */
+  #[DataProvider('dataProviderDirectory')]
   public function testNormalizeDirectoryPath(string $expected, string $actual): void {
     $this->assertEquals($expected, Utility::normalizePath($actual));
   }
