@@ -5,6 +5,7 @@ namespace AcquiaCMS\Cli\Helpers\Task;
 use AcquiaCMS\Cli\Cli;
 use AcquiaCMS\Cli\Helpers\Parsers\JsonParser;
 use AcquiaCMS\Cli\Helpers\Process\Commands\Drush;
+use AcquiaCMS\Cli\Helpers\Task\Steps\ApplyRecipes;
 use AcquiaCMS\Cli\Helpers\Task\Steps\EnableModules;
 use AcquiaCMS\Cli\Helpers\Task\Steps\EnableThemes;
 use AcquiaCMS\Cli\Helpers\Task\Steps\InitNextjsApp;
@@ -158,6 +159,11 @@ class InstallTask {
   protected $drushCommand;
 
   /**
+   * The recipe application step.
+   */
+  protected ApplyRecipes $applyRecipes;
+
+  /**
    * Constructs an object.
    *
    * @param string $project_dir
@@ -180,6 +186,7 @@ class InstallTask {
     $this->acquiaCmsCli = $cli;
     $this->starterKits = $this->acquiaCmsCli->getStarterKits();
     $this->drushCommand = $container->get(Drush::class);
+    $this->applyRecipes = $container->get(ApplyRecipes::class);
     $this->enableModules = $container->get(EnableModules::class);
     $this->enableThemes = $container->get(EnableThemes::class);
     $this->siteInstall = $container->get(SiteInstall::class);
@@ -226,6 +233,13 @@ class InstallTask {
     $siteInstallArgs = array_filter($this->input->getOptions()) + [
       'name' => $starterkitName,
     ];
+    $interactiveRecipes = $this->input->isInteractive() && empty($siteInstallArgs['yes']);
+    $recipeCommands = $this->applyRecipes->prepare(
+      $this->buildInformation['recipes'] ?? [],
+      $this->siteUri,
+      $interactiveRecipes,
+      $siteInstallArgs['sites-subdir'] ?? '',
+    );
 
     $this->siteInstall->execute(
       $siteInstallArgs,
@@ -349,6 +363,10 @@ class InstallTask {
         "--yes",
       ], [$this->bundle]);
       $this->drushCommand->prepare($command)->run();
+    }
+    if ($recipeCommands !== []) {
+      $this->print("Applying recipes for the starter-kit:", 'headline');
+      $this->applyRecipes->execute($recipeCommands, $this->output, $interactiveRecipes);
     }
   }
 
