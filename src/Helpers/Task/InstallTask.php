@@ -11,8 +11,10 @@ use AcquiaCMS\Cli\Helpers\Task\Steps\InitNextjsApp;
 use AcquiaCMS\Cli\Helpers\Task\Steps\SiteInstall;
 use AcquiaCMS\Cli\Helpers\Task\Steps\ToggleModules;
 use AcquiaCMS\Cli\Helpers\Traits\StatusMessageTrait;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -225,7 +227,14 @@ class InstallTask {
       'name' => $starterkitName,
     ];
 
-    $this->siteInstall->execute($siteInstallArgs);
+    $this->siteInstall->execute(
+      $siteInstallArgs,
+      fn (string $question): bool => (bool) (new QuestionHelper())->ask(
+        $this->input,
+        $this->output,
+        new ConfirmationQuestion($question, FALSE),
+      ),
+    );
 
     $bundleModules = $this->buildInformation['modules'] ?? [];
     // Get User password from shared factory or from option argument.
@@ -283,10 +292,12 @@ class InstallTask {
     }
 
     // Toggle modules based on environments.
-    $this->print("Toggle modules for the starter-kit:", 'headline');
-    $this->toggleModules->execute([
-      'no-interaction' => $this->input->getOption('no-interaction'),
-    ]);
+    if (!$this->drushCommand->isDr() && $this->drushCommand->isModuleEnabled('acquia_cms_common')) {
+      $this->print("Toggle modules for the starter-kit:", 'headline');
+      $this->toggleModules->execute([
+        'no-interaction' => $this->input->getOption('no-interaction'),
+      ]);
+    }
 
     $siteStudioApiKey = $args['keys']['SITESTUDIO_API_KEY'] ?? '';
     $siteStudioOrgKey = $args['keys']['SITESTUDIO_ORG_KEY'] ?? '';
@@ -329,14 +340,16 @@ class InstallTask {
       ]);
     }
 
-    // Add user selected starter-kit to config.
-    $command = array_merge([
-      "config:set",
-      "acquia_cms_common.settings",
-      "starter_kit_name",
-      "--yes",
-    ], [$this->bundle]);
-    $this->drushCommand->prepare($command)->run();
+    // Add user selected starter-kit to config if acquia_cms_common installed.
+    if ($this->drushCommand->isModuleEnabled('acquia_cms_common')) {
+      $command = array_merge([
+        "config:set",
+        "acquia_cms_common.settings",
+        "starter_kit_name",
+        "--yes",
+      ], [$this->bundle]);
+      $this->drushCommand->prepare($command)->run();
+    }
   }
 
   /**
